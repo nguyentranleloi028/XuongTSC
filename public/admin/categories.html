@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Danh mục - Admin Panel</title>
+    <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+    <div class="admin-header">
+        <h1>🌸 Hệ thống Quản trị Bán Hoa Tươi</h1>
+        <div class="user-info" id="userInfo"></div>
+    </div>
+    
+    <div class="admin-container">
+        <div class="sidebar">
+            <ul>
+                <li><a href="/admin/dashboard.html">Dashboard</a></li>
+                <li><a href="/admin/categories.html" class="active">Quản lý Danh mục</a></li>
+                <li><a href="/admin/products.html">Quản lý Sản phẩm</a></li>
+                <li><a href="/admin/sliders.html">Quản lý Sliders</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="page-header">
+                <h2>Quản lý Danh mục</h2>
+                <button class="btn" onclick="openCategoryModal()">+ Thêm danh mục</button>
+            </div>
+            
+            <div id="alert" class="alert" style="display: none;"></div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên danh mục</th>
+                            <th>Slug</th>
+                            <th>Trạng thái</th>
+                            <th>Hình ảnh</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <tr>
+                            <td colspan="6" class="loading">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm danh mục mới</h3>
+                <span class="close" onclick="closeCategoryModal()">&times;</span>
+            </div>
+            <form id="categoryForm" onsubmit="saveCategory(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="categoryName">Tên danh mục *</label>
+                        <input type="text" id="categoryName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categorySlug">Slug *</label>
+                        <input type="text" id="categorySlug" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryDescription">Mô tả</label>
+                        <textarea id="categoryDescription"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryImage">URL hình ảnh</label>
+                        <input type="text" id="categoryImage" placeholder="https://example.com/image.jpg">
+                        <img id="imagePreview" class="image-preview" style="display: none;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isHot">
+                            <label for="isHot">Danh mục hot</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryStatus">Trạng thái</label>
+                        <select id="categoryStatus">
+                            <option value="active">Hoạt động</option>
+                            <option value="inactive">Tạm dừng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Hủy</button>
+                    <button type="submit" class="btn">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/admin/js/api.js"></script>
+    <script src="/admin/js/auth.js"></script>
+    <script src="/admin/js/categories.js"></script>
+</body>
+</html>
+

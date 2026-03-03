@@ -9,6 +9,7 @@ Dự án Node.js với MySQL theo mô hình MVC cho hệ thống bán hoa tươi
 - [Cài đặt](#cài-đặt)
 - [Cấu hình](#cấu-hình)
 - [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Admin Panel](#admin-panel)
 - [API Endpoints](#api-endpoints)
 - [Database Schema](#database-schema)
 
@@ -92,6 +93,72 @@ npm start
 
 Server sẽ chạy tại: `http://localhost:3000`
 
+## 🎛 Admin Panel
+
+Hệ thống có trang quản trị (Admin Panel) với giao diện web để quản lý các chức năng.
+
+### Truy cập Admin Panel
+
+1. Khởi động server
+2. Truy cập: `http://localhost:3000/admin/login.html`
+3. Đăng nhập với tài khoản có quyền **admin**
+
+### Tạo tài khoản Admin
+
+Bạn cần tạo tài khoản admin thông qua API hoặc database:
+
+**Cách 1: Qua API (sau đó cập nhật role trong database)**
+```bash
+POST /api/auth/register
+{
+  "name": "Admin",
+  "email": "admin@example.com",
+  "password": "password123",
+  "role": "customer"
+}
+```
+
+Sau đó cập nhật role trong database:
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'admin@example.com';
+```
+
+**Cách 2: Trực tiếp trong database**
+```sql
+INSERT INTO users (name, email, password, role) 
+VALUES ('Admin', 'admin@example.com', '$2a$10$...', 'admin');
+```
+
+### Tính năng Admin Panel
+
+- ✅ **Quản lý Danh mục (Categories)**
+  - Xem danh sách danh mục
+  - Thêm/Sửa/Xóa danh mục
+  - Đánh dấu danh mục hot
+  - Quản lý trạng thái (active/inactive)
+
+- ✅ **Quản lý Sản phẩm (Products)**
+  - Xem danh sách sản phẩm
+  - Thêm/Sửa/Xóa sản phẩm
+  - Quản lý giá, tồn kho
+  - Đánh dấu: Bán chạy, Mới về, Khuyến mãi
+  - Upload nhiều hình ảnh
+  - Quản lý trạng thái
+
+- ✅ **Quản lý Sliders**
+  - Xem danh sách sliders
+  - Thêm/Sửa/Xóa slider
+  - Quản lý thứ tự hiển thị
+  - Quản lý trạng thái
+
+### Các trang Admin
+
+- `/admin/login.html` - Trang đăng nhập
+- `/admin/dashboard.html` - Dashboard
+- `/admin/categories.html` - Quản lý danh mục
+- `/admin/products.html` - Quản lý sản phẩm
+- `/admin/sliders.html` - Quản lý sliders
+
 ## 📁 Cấu trúc dự án
 
 ```
@@ -130,6 +197,21 @@ BE-NodeJS/
 │   └── errorHandler.js
 ├── database/
 │   └── schema.sql           # Database schema
+├── public/                  # Static files
+│   └── admin/              # Admin Panel
+│       ├── css/
+│       │   └── admin.css
+│       ├── js/
+│       │   ├── api.js
+│       │   ├── auth.js
+│       │   ├── categories.js
+│       │   ├── products.js
+│       │   └── sliders.js
+│       ├── login.html
+│       ├── dashboard.html
+│       ├── categories.html
+│       ├── products.html
+│       └── sliders.html
 ├── .env.example             # Example environment variables
 ├── .gitignore
 ├── package.json
@@ -238,6 +320,7 @@ Authorization: Bearer <your_token>
 - Tất cả các API đặc biệt (bán chạy, mới về, khuyến mãi, danh mục hot, banners, sliders) đã được triển khai
 - Mô hình MVC được áp dụng đầy đủ
 - Hệ thống phân quyền Admin/Customer
+- Admin Panel với giao diện web đầy đủ chức năng CRUD
 - Xử lý lỗi toàn diện
 - Validation cơ bản
 

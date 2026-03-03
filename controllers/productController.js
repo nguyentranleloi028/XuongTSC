@@ -8,7 +8,12 @@ exports.getAll = async (req, res, next) => {
       limit: req.query.limit,
       offset: req.query.offset
     };
+
     const products = await Product.getAll(filters);
+
+    // Gọi helper để tự động xử lý mảng images cho tất cả sản phẩm
+    formatProductImages(products, req);
+
     res.json({
       success: true,
       data: products
@@ -73,26 +78,34 @@ exports.getBySlug = async (req, res, next) => {
   }
 };
 
+
+
+exports.getTop10Sold = async (req, res, next) => {
+  try {
+    const limit = parseInt(req.query.limit) || 10;
+    const products = await Product.getTop10Sold(limit);
+
+    // Chỉ cần gọi duy nhất 1 dòng này
+    formatProductImages(products, req);
+
+    res.json({
+      success: true,
+      data: products
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 exports.getBestsellers = async (req, res, next) => {
   try {
     const limit = parseInt(req.query.limit) || 10;
     const products = await Product.getBestsellers(limit);
     
-    // Parse images JSON
-    products.forEach(product => {
-      if (product.images) {
-        try {
-          product.images = JSON.parse(product.images);
-        } catch (e) {
-          product.images = [];
-        }
-      }
-    });
+    // Xử lý gắn domain tuyệt đối
+    formatProductImages(products, req);
     
-    res.json({
-      success: true,
-      data: products
-    });
+    res.json({ success: true, data: products });
   } catch (error) {
     next(error);
   }
@@ -103,20 +116,10 @@ exports.getNewArrivals = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 10;
     const products = await Product.getNewArrivals(limit);
     
-    products.forEach(product => {
-      if (product.images) {
-        try {
-          product.images = JSON.parse(product.images);
-        } catch (e) {
-          product.images = [];
-        }
-      }
-    });
+    // Xử lý gắn domain tuyệt đối
+    formatProductImages(products, req);
     
-    res.json({
-      success: true,
-      data: products
-    });
+    res.json({ success: true, data: products });
   } catch (error) {
     next(error);
   }
@@ -127,24 +130,45 @@ exports.getPromotions = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 10;
     const products = await Product.getPromotions(limit);
     
-    products.forEach(product => {
-      if (product.images) {
-        try {
-          product.images = JSON.parse(product.images);
-        } catch (e) {
-          product.images = [];
-        }
-      }
-    });
+    // Xử lý gắn domain tuyệt đối
+    formatProductImages(products, req);
     
-    res.json({
-      success: true,
-      data: products
-    });
+    res.json({ success: true, data: products });
   } catch (error) {
     next(error);
   }
 };
+
+const formatProductImages = (products, req) => {
+  const fullDomain = `${req.protocol}://${req.get('host')}`;
+  
+  return products.forEach(product => {
+    if (product.images) {
+      try {
+        // Parse nếu là chuỗi JSON, nếu đã là mảng thì giữ nguyên
+        let imageArray = typeof product.images === 'string' 
+          ? JSON.parse(product.images) 
+          : product.images;
+
+        if (Array.isArray(imageArray)) {
+          product.images = imageArray.map(img => {
+            if (img && !img.startsWith('http')) {
+              const separator = img.startsWith('/') ? '' : '/';
+              return `${fullDomain}${separator}${img}`;
+            }
+            return img;
+          });
+        }
+      } catch (e) {
+        product.images = [];
+      }
+    } else {
+      product.images = [];
+    }
+  });
+};
+
+
 
 exports.create = async (req, res, next) => {
   try {

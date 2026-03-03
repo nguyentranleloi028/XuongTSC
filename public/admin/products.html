@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sản phẩm - Admin Panel</title>
+    <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+    <div class="admin-header">
+        <h1>🌸 Hệ thống Quản trị Bán Hoa Tươi</h1>
+        <div class="user-info" id="userInfo"></div>
+    </div>
+    
+    <div class="admin-container">
+        <div class="sidebar">
+            <ul>
+                <li><a href="/admin/dashboard.html">Dashboard</a></li>
+                <li><a href="/admin/categories.html">Quản lý Danh mục</a></li>
+                <li><a href="/admin/products.html" class="active">Quản lý Sản phẩm</a></li>
+                <li><a href="/admin/sliders.html">Quản lý Sliders</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="page-header">
+                <h2>Quản lý Sản phẩm</h2>
+                <button class="btn" onclick="openProductModal()">+ Thêm sản phẩm</button>
+            </div>
+            
+            <div id="alert" class="alert" style="display: none;"></div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Giá</th>
+                            <th>Tồn kho</th>
+                            <th>Tags</th>
+                            <th>Hình ảnh</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr>
+                            <td colspan="9" class="loading">Đang tải...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="modalTitle">Thêm sản phẩm mới</h3>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">Tên sản phẩm *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productSlug">Slug *</label>
+                            <input type="text" id="productSlug" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productCategory">Danh mục *</label>
+                        <select id="productCategory" required>
+                            <option value="">Chọn danh mục</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productDescription">Mô tả</label>
+                        <textarea id="productDescription" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productPrice">Giá gốc (VND) *</label>
+                            <input type="number" id="productPrice" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productSalePrice">Giá khuyến mãi (VND)</label>
+                            <input type="number" id="productSalePrice" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productStock">Tồn kho</label>
+                            <input type="number" id="productStock" value="0" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productStatus">Trạng thái</label>
+                            <select id="productStatus">
+                                <option value="active">Hoạt động</option>
+                                <option value="inactive">Tạm dừng</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productImages">Hình ảnh sản phẩm</label>
+                        <input type="file" id="productImages" multiple accept="image/*" style="margin-bottom: 10px;">
+                        <small style="color: #666; display: block; margin-bottom: 10px;">
+                            Chọn nhiều hình ảnh (JPG, PNG, GIF, WEBP - tối đa 5MB mỗi file)
+                        </small>
+                        <div id="imagesPreview" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+                        <div id="uploadedImages" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isNew">
+                            <label for="isNew">Sản phẩm mới</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isBestseller">
+                            <label for="isBestseller">Bán chạy</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isPromotion">
+                            <label for="isPromotion">Khuyến mãi</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="promotionPercentGroup" style="display: none;">
+                        <label for="promotionPercent">Phần trăm khuyến mãi</label>
+                        <input type="number" id="promotionPercent" min="0" max="100" value="0">
+                    </div>
+                    
+                    <!-- Product Variants Section -->
+                    <div class="form-group" style="margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <label style="font-size: 18px; font-weight: bold;">Biến thể sản phẩm</label>
+                            <button type="button" class="btn btn-sm" onclick="addVariant()" style="padding: 8px 16px; font-size: 14px;">+ Thêm biến thể</button>
+                        </div>
+                        <div id="variantsContainer">
+                            <!-- Variants will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Hủy</button>
+                    <button type="submit" class="btn">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/admin/js/api.js"></script>
+    <script src="/admin/js/auth.js"></script>
+    <script src="/admin/js/products.js"></script>
+    <script>
+        // Show/hide promotion percent input
+        document.getElementById('isPromotion')?.addEventListener('change', function() {
+            document.getElementById('promotionPercentGroup').style.display = this.checked ? 'block' : 'none';
+        });
+    </script>
+</body>
+</html>
+

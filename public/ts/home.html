@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flower Garden - Shop Hoa Tươi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --pink-pastel: #fce4ec;
+            --pink-dark: #f06292;
+            --green-pastel: #e8f5e9;
+            --green-dark: #66bb6a;
+            --text-color: #444;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #fff; color: var(--text-color); }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; padding: 0; }
+
+        header { background: var(--pink-pastel); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--pink-dark); }
+        nav ul { display: flex; gap: 20px; }
+        .search-cart { display: flex; gap: 15px; font-size: 1.2rem; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 15px; }
+        h2 { text-align: center; margin-bottom: 2rem; color: var(--green-dark); text-transform: uppercase; }
+        
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+            gap: 25px; 
+            margin-bottom: 4rem;
+        }
+
+        .product-card { 
+            background: #fff; 
+            border: 1px solid var(--pink-pastel); 
+            border-radius: 10px; 
+            padding: 15px; 
+            text-align: center; 
+            transition: transform 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        /* Hiệu ứng mượt mà cho ảnh khi đổi */
+        .product-card img { 
+            width: 100%; 
+            height: 250px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .product-card h3 { font-size: 1.1rem; margin: 15px 0 10px; height: 45px; overflow: hidden; }
+        .product-card .price { color: var(--pink-dark); font-weight: bold; font-size: 1.2rem; margin-bottom: 15px; }
+        
+        .btn-buy { 
+            background: var(--green-dark); 
+            color: white; 
+            padding: 10px 20px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-buy:hover { background: #4caf50; }
+
+        footer { background: var(--green-pastel); padding: 3rem 5%; margin-top: 50px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; }
+        footer h4 { color: var(--green-dark); }
+
+        #new-products { padding: 40px 0; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i class="fas fa-seedling"></i> FLOWER GARDEN</div>
+        <nav>
+            <ul>
+                <li><a href="#">Trang chủ</a></li>
+                <li><a href="#">Sản phẩm</a></li>
+                <li><a href="#">Khuyến mãi</a></li>
+                <li><a href="#">Liên hệ</a></li>
+            </ul>
+        </nav>
+        <div class="search-cart">
+            <i class="fas fa-search"></i>
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="new-products">
+            <h2>Sản phẩm mới</h2>
+            <div class="product-grid" id="api-products">
+                <p style="text-align: center; width: 100%;">Đang tải sản phẩm...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div>
+            <h4>Về Chúng Tôi</h4>
+            <p>Chuyên cung cấp hoa tươi Droppii chất lượng cao.</p>
+        </div>
+        <div>
+            <h4>Liên hệ</h4>
+            <p>Email: contact@tranbaho.com</p>
+            <p>Hotline: 1900 xxxx</p>
+        </div>
+    </footer>
+
+    <script>
+        async function fetchNewProducts() {
+            const apiContainer = document.getElementById('api-products');
+            const placeholderImg = "https://via.placeholder.com/500x500?text=No+Image";
+
+            try {
+                // Sử dụng URL API bạn đã cung cấp
+                const response = await fetch('http://localhost:3000/api/products/');
+                const result = await response.json();
+
+                if (result.success && Array.isArray(result.data)) {
+                    const latestProducts = result.data.slice(0, 8);
+                    apiContainer.innerHTML = ''; 
+
+                    latestProducts.forEach(product => {
+                        const finalPrice = (product.sale_price && parseFloat(product.sale_price) > 0) 
+                                           ? product.sale_price 
+                                           : product.price;
+
+                        // Xử lý logic hình ảnh
+                        const hasMultipleImages = product.images && product.images.length >= 2;
+                        const img1 = (product.images && product.images.length > 0) ? product.images[0] : placeholderImg;
+                        const img2 = hasMultipleImages ? product.images[1] : img1;
+
+                        const productHTML = `
+                            <div class="product-card">
+                                <a href="/product/${product.slug}">
+                                    <img src="${img1}" 
+                                         alt="${product.name}" 
+                                         loading="lazy"
+                                         ${hasMultipleImages ? `onmouseover="this.src='${img2}'" onmouseout="this.src='${img1}'"` : ''}
+                                    >
+                                </a>
+                                <a href="/product/${product.slug}">
+                                    <h3>${product.name}</h3>
+                                </a>
+                                <div class="price">${Number(finalPrice).toLocaleString()}đ</div>
+                                <button class="btn-buy">Mua ngay</button>
+                            </div>
+                        `;
+                        apiContainer.innerHTML += productHTML;
+                    });
+                }
+            } catch (error) {
+                console.error('Lỗi kết nối API:', error);
+                apiContainer.innerHTML = '<p>Không thể kết nối đến máy chủ sản phẩm.</p>';
+            }
+        }
+
+        window.onload = fetchNewProducts;
+    </script>
+</body>
+</html>

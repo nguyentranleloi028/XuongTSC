@@ -6,6 +6,7 @@ const { authenticate, authorize } = require('../middleware/auth');
 // Public routes
 router.get('/', productController.getAll);
 router.get('/bestsellers', productController.getBestsellers);
+router.get('/top10sold', productController.getTop10Sold);
 router.get('/new-arrivals', productController.getNewArrivals);
 router.get('/promotions', productController.getPromotions);
 router.get('/:id', productController.getById);

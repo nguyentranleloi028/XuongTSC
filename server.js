@@ -1,7 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
+const db = require("./config/database.js");
 const errorHandler = require('./middleware/errorHandler');
 
 // Import routes
@@ -13,6 +15,7 @@ const orderRoutes = require('./routes/orderRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const sliderRoutes = require('./routes/sliderRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +24,9 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Serve static files
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Routes
 app.get('/', (req, res) => {
@@ -41,6 +47,18 @@ app.get('/', (req, res) => {
   });
 });
 
+/* ---------------- PAGE ROUTES ---------------- */
+
+// Trang home
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin', 'home.html'));
+});
+
+// Admin pages
+app.get('/admin/:page', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin', req.params.page));
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
@@ -49,6 +67,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/comments', commentRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/sliders', sliderRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Error handler
 app.use(errorHandler);
